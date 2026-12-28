@@ -36,6 +36,11 @@ on:
       # The macOS Wazuh-launcher darwin-init.sh writes, run against a stub wazuh-control.
       - "src/init/darwin-init.sh"
       - "src/init/tests/test_darwin_launcher.sh"
+      # The uninstall validation of the packages, taken from their scripts and run against a stub
+      # wazuh-agentd.
+      - "packages/debs/SPECS/wazuh-agent/debian/prerm"
+      - "packages/rpms/SPECS/wazuh-agent.spec"
+      - "src/init/tests/test_uninstall_validation.sh"
   workflow_dispatch:
 
 concurrency:
@@ -93,3 +98,12 @@ jobs:
       - name: macOS launcher exit on a failed start and log rotation (darwin-init.sh)
         if: ${{ !cancelled() }}
         run: bash src/init/tests/test_darwin_launcher.sh
+
+      # The deb prerm runs it under dash, the rpm %preun under bash.
+      - name: Uninstall validation credentials under dash (prerm, %preun)
+        if: ${{ !cancelled() }}
+        run: sh src/init/tests/test_uninstall_validation.sh
+
+      - name: Uninstall validation credentials under bash (prerm, %preun)
+        if: ${{ !cancelled() }}
+        run: bash src/init/tests/test_uninstall_validation.sh
